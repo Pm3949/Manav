@@ -1,347 +1,56 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Tilt from 'react-parallax-tilt';
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion, MotionConfig } from 'framer-motion';
 import {
-  Github, Linkedin, Mail, ExternalLink, Code2, Award, Briefcase,
-  GraduationCap, Zap, Cpu, LayoutGrid, Bot, Train, Brain, BookOpen, Users, Download, Trophy, Star, Menu, X
+  ArrowUpRight, Check, Copy, Download, Github, Linkedin, Mail, MapPin, Calendar
 } from 'lucide-react';
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import ProjectCard from './components/ProjectCard';
+import RepoDirectory from './components/RepoDirectory';
+import {
+  profile,
+  experience,
+  projects,
+  projectFilters,
+  achievements,
+  coursework,
+  technicalSkills,
+} from './data/portfolio';
 
-/* ═══════════════════════════════════════════════════════════
-   DATA
-═══════════════════════════════════════════════════════════ */
-const majorProjects = [
-  {
-    name: "BlinkBot",
-    description: "Enterprise-grade AI Agent builder platform using FastAPI and LangGraph, enabling the deployment of custom multi-agent networks and supervisor-delegated routing over private documents. Advanced RAG pipeline with pgvector, HyDE, and Cross-Encoder Reranking.",
-    link: "https://github.com/Pm3949/BlinkBot",
-    demo: "https://blinkbot.in",
-    tags: ["React", "FastAPI", "LangGraph", "pgvector", "RAG"],
-    icon: Bot
-  },
-  {
-    name: "SubjectHub",
-    description: "Full-stack academic collaboration platform using Next.js, Express.js, and MongoDB for subject-centric communication. Real-time chat, threaded discussions, notifications, and presence tracking using Socket.IO.",
-    link: "https://github.com/Pm3949/SubjectHub",
-    demo: "https://subject-hub-qfy8.vercel.app/",
-    tags: ["Next.js", "TypeScript", "MongoDB", "Socket.IO"],
-    icon: Users
-  },
-  {
-    name: "xv6-riscv: Custom System Call Extensions",
-    description: "Extended the xv6-riscv kernel with custom system calls for IPC, process management, synchronization, signaling, and system monitoring. Engineered a blocking IPC mechanism using per-process kernel mailboxes.",
-    link: "https://github.com/Pm3949/G27_Project1_xv6CustomizeSystemCalls",
-    tags: ["C", "RISC-V", "Operating Systems"],
-    icon: Cpu
-  },
-  {
-    name: "HectoClash",
-    description: "Real-time multiplayer mental math game inspired by the Hectoc puzzle format. Live matchmaking and gameplay logic enabling time-based competitive challenges.",
-    link: "https://github.com/Pm3949/HectoClash",
-    demo: "https://hectoclash-cuwf.onrender.com",
-    tags: ["React.js", "Node.js", "Socket.io", "MongoDB"],
-    icon: Brain
-  }
-];
-
-const midProjects = [
-  {
-    name: "Campus Event Management",
-    description: "Designed a comprehensive university event platform to streamline event creation, digital ticketing, and attendee management with concurrent booking handling.",
-    link: "https://github.com/Pm3949/Campus-Event-Management-and-Ticketing-System",
-    demo: "https://campus-event-management-and-ticketi.vercel.app",
-    tags: ["Full-Stack", "JavaScript", "MongoDB"],
-    icon: Award,
-  },
-  {
-    name: "RailRunner",
-    description: "Full-featured train ticket booking and search app integrating IRCTC APIs for real-time train search, live seat availability, train status tracking, and Firebase-backed user authentication.",
-    link: "https://github.com/Pm3949/RailRunner",
-    demo: "https://rail-runner-six.vercel.app",
-    tags: ["JavaScript", "Firebase", "IRCTC API", "Vercel"],
-    icon: Train,
-  },
-];
-
-const coreProjects = [
-  {
-    name: "xv6 Customize System Calls",
-    description: "Low-level OS project modifying the xv6 educational kernel. Customized and implemented new system calls in C, demonstrating deep understanding of kernel-space operations and process management.",
-    link: "https://github.com/Pm3949/G27_Project1_xv6CustomizeSystemCalls",
-    tags: ["C", "Operating Systems", "Kernel Modding"],
-  },
-  {
-    name: "StudyMate AI-Assistant",
-    description: "Next-generation AI educational assistant — architecting a RAG pipeline with modern LLMs for intelligent, context-aware tutoring, dynamic document Q&A, and structured study workflows.",
-    link: "https://github.com/Pm3949",
-    tags: ["AI/LLMs", "RAG", "Python", "System Architecture"],
-  },
-];
-
-const otherProjects = [
-  { name: "Memory Matching Game", description: "Browser-based card flip memory game with smooth animations and a clean responsive UI.", link: "https://github.com/Pm3949/Memory-Matching-Game", demo: "https://memory-matching-game-eta.vercel.app/", tags: ["JavaScript", "CSS", "HTML"] },
-  { name: "Weather App", description: "Live weather dashboard using public REST APIs — temperature, humidity, and conditions with dynamic icons.", link: "https://github.com/Pm3949/Weather-App", demo: "https://weather-app-zeta-blond-42.vercel.app/", tags: ["HTML", "JavaScript", "API"] },
-  { name: "Water Solution", description: "JavaScript platform for structured water resource data management and allocation workflows.", link: "https://github.com/Pm3949/Water-Soution", tags: ["JavaScript"] },
-  { name: "yap", description: "Modern real-time chat web application focused on seamless communication and clean UX.", link: "https://github.com/Pm3949", demo: "https://yap-tau-nine.vercel.app/", tags: ["JavaScript"] },
-];
-
-
-const experience = [
-  {
-    role: "TechnoRise AI Engineer Intern",
-    company: "Tech Mahindra",
-    location: "Hyderabad, India",
-    duration: "May 2026 – July 2026",
-    points: [
-      "Architected an on-premise AI inference pipeline for Project Orion, enabling secure, localized deployment of Large Language Models (e.g., Qwen 2.5) for enterprise applications.",
-      "Evaluated high-throughput frameworks and deployed NVIDIA NIM for production serving, alongside a custom FastAPI-based gateway using vLLM for dynamic GPU resource management.",
-      "Optimized hardware efficiency by engineering concurrency management, handling cold starts, and resolving FlashInfer environment dependencies without relying on rigid containerization.",
-      "Integrated local inference servers into RAG pipelines and multi-agent frameworks (CrewAI) to drive complex, production-ready workflows."
-    ]
-  }
-];
-
-const achievements = [
-  "Secured an All India Rank of 8,485 among 1,50,000 candidates in the JEE Advanced 2022 examination.",
-  "Secured an All India Rank of 9,294 among 12 million candidates in the JEE Mains 2022 examination.",
-  "Achieved a global rank of 1328 in LeetCode Weekly Contest 466 among thousands of participants.",
-  "Solved over 900 DSA problems across platforms including LeetCode, Codeforces, and CodeChef."
-];
-
-const technicalSkills = [
-  { category: "Languages", skills: ["C++", "C", "Python", "JavaScript", "TypeScript", "SQL"] },
-  { category: "Frontend", skills: ["React.js", "Next.js", "Tailwind CSS", "Vite", "Redux", "Zustand", "TanStack Query"] },
-  { category: "Backend", skills: ["FastAPI", "Node.js", "Express.js", "REST APIs", "WebSockets", "Socket.io"] },
-  { category: "AI/ML & Agents", skills: ["LangChain", "LangGraph", "CrewAI", "RAG", "Agentic AI", "Multi-Agent Systems", "Tool Calling", "Function Calling", "LLM Inference"] },
-  { category: "RAG & AI Systems", skills: ["pgvector", "Semantic Search", "HyDE", "Cross-Encoder Reranking", "Vector Databases", "Prompt Engineering"] },
-  { category: "Databases", skills: ["PostgreSQL", "MongoDB", "Supabase", "pgvector", "SQL"] },
-  { category: "Authentication & APIs", skills: ["JWT", "OAuth 2.0", "OAuth PKCE", "RBAC", "Row Level Security (RLS)", "API Integration", "Webhooks"] },
-  { category: "AI Infrastructure", skills: ["vLLM", "NVIDIA NIM", "Ollama", "OpenAI API", "Groq", "Google TTS", "Gemini API"] },
-  { category: "Systems & Tools", skills: ["Linux", "xv6-riscv", "Git", "GitHub", "Postman", "Docker"] }
-];
-
-const githubRepos = [
-  { name: "BlinkBot", language: "JavaScript", stars: 0 },
-  { name: "Manav", language: "JavaScript", stars: 0, description: "Portfolio" },
-  { name: "Handwritten", language: "JavaScript", stars: 0 },
-  { name: "opensre", language: "Python", stars: 0, description: "Build your own AI SRE agents. The open source toolkit for the AI era." },
-  { name: "the_cake_gallery", language: "TypeScript", stars: 0 },
-  { name: "Weather-App", language: "HTML", stars: 0 },
-  { name: "Memory-Matching-Game", language: "JavaScript", stars: 0 },
-  { name: "Water-Soution", language: "JavaScript", stars: 0 },
-  { name: "yap", language: "TypeScript", stars: 0 },
-  { name: "SubjectHub", language: "TypeScript", stars: 0 },
-  { name: "Campus-Event-Management-and-Ticketing-System", language: "JavaScript", stars: 0 },
-  { name: "G27_Project1_xv6CustomizeSystemCalls", language: "C", stars: 1 },
-  { name: "EY", language: "JavaScript", stars: 0 },
-  { name: "Hooman_Labs_Manav", language: "TypeScript", stars: 0 },
-  { name: "manav_AI_CF", language: "", stars: 0 },
-  { name: "AcadMate_admin", language: "JavaScript", stars: 0 },
-  { name: "EY-Techathon", language: "HTML", stars: 0 },
-  { name: "recruiter", language: "JavaScript", stars: 0 },
-  { name: "AcadMate", language: "JavaScript", stars: 0 },
-  { name: "HectoClash", language: "JavaScript", stars: 0 },
-  { name: "StudyMate_AI-assistant", language: "JavaScript", stars: 0 },
-  { name: "RailRunner", language: "HTML", stars: 0 }
-];
-
-
-const education = [
-  { degree: "B.Tech in Electronics and Communication Engineering & B.Tech in Computer Science and Engineering", institution: "Indian Institute of Technology (Indian School of Mines), Dhanbad", duration: "Oct 2022 – June 2027", details: "CGPA: 8.49 / 10.0" }
-];
-
-/* ═══════════════════════════════════════════════════════════
-   COMPONENTS
-═══════════════════════════════════════════════════════════ */
-const SectionHeading = ({ children, icon: Icon }) => (
+const SectionHeader = ({ index, label, title, description }) => (
   <motion.div
-    initial={{ opacity: 0, y: 20 }}
+    initial={{ opacity: 0, y: 12 }}
     whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-100px" }}
-    className="flex items-center gap-4 mb-12"
+    viewport={{ once: true, amount: 0.05 }}
+    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+    className="mb-12 max-w-2xl"
   >
-    {Icon && (
-      <div className="p-3 rounded-2xl clay-card">
-        <Icon className="text-indigo-400" size={24} />
-      </div>
-    )}
-    <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-100">
-      {children}
+    <p className="font-mono-label text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#4e5b73] mb-3 flex items-center gap-2.5">
+      <span className="text-[#8a93a3] tabular-nums">{index}</span>
+      <span className="w-5 h-px bg-[#cfccc2]" aria-hidden="true" />
+      <span>{label}</span>
+    </p>
+    <h2 className="font-display text-3xl sm:text-[2.15rem] font-bold tracking-[-0.03em] text-[#14171f] leading-[1.15]">
+      {title}
     </h2>
+    {description && (
+      <p className="mt-3 text-[15px] text-[#555e70] leading-relaxed">
+        {description}
+      </p>
+    )}
   </motion.div>
 );
 
-const ProjectCard = ({ project, index }) => {
-  const Icon = project.icon || Code2;
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
-      className="h-full"
-    >
-      <Tilt tiltMaxAngleX={10} tiltMaxAngleY={10} scale={1.02} transitionSpeed={2000} className="clay-card clay-card-hover rounded-[24px] p-6 md:p-8 relative flex flex-col justify-between h-full">
-      <div>
-        <div className="flex justify-between items-start mb-6">
-          <div className="p-3.5 rounded-2xl clay-input text-indigo-400">
-            <Icon size={24} />
-          </div>
-          <div className="flex gap-2.5">
-            {project.demo && (
-              <motion.a 
-                href={project.demo} 
-                target="_blank" 
-                rel="noreferrer" 
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className="p-2 rounded-xl clay-card clay-card-hover text-slate-400 hover:text-indigo-400 transition-colors"
-              >
-                <ExternalLink size={16} />
-              </motion.a>
-            )}
-            <motion.a 
-              href={project.link} 
-              target="_blank" 
-              rel="noreferrer" 
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="p-2 rounded-xl clay-card clay-card-hover text-slate-400 hover:text-indigo-400 transition-colors"
-            >
-              <Github size={16} />
-            </motion.a>
-          </div>
-        </div>
-        
-        <h3 className="text-xl font-bold mb-3 text-slate-100 tracking-tight">{project.name}</h3>
-        <p className="text-slate-300 text-sm leading-relaxed mb-6 font-normal">{project.description}</p>
-      </div>
-      
-      <div className="flex flex-wrap gap-2 mt-auto">
-        {project.tags.map(tag => (
-          <span key={tag} className="text-[10px] font-bold px-3 py-1.5 rounded-full clay-badge text-slate-300">
-            {tag}
-          </span>
-        ))}
-      </div>
-          </Tilt>
-    </motion.div>
-  );
-};
-
-
-/* ═══════════════════════════════════════════════════════════
-   FLOATING SKILLS — Truly Random Positions & Physics
-═══════════════════════════════════════════════════════════ */
-const heroSkills = [
-  { label: "C++",        color: "#38bdf8" },
-  { label: "Python",     color: "#fde047" },
-  { label: "React.js",   color: "#22d3ee" },
-  { label: "TypeScript",  color: "#60a5fa" },
-  { label: "Node.js",    color: "#4ade80" },
-  { label: "FastAPI",    color: "#34d399" },
-  { label: "Next.js",    color: "#e2e8f0" },
-  { label: "LangGraph",  color: "#c084fc" },
-  { label: "AI/ML",      color: "#f472b6" },
-  { label: "900+ DSA",   color: "#fbbf24" },
-  { label: "RAG",        color: "#a78bfa" },
-  { label: "IIT ISM",    color: "#818cf8" },
-];
-
-function FloatingSkills() {
-  const containerRef = useRef(null);
-  
-  // Generate random positions ONCE using useMemo with seed-like logic
-  // Each chip gets: angle (spread around circle), radius (distance from center),
-  // float amplitude, float speed, float phase offset, drift direction
-  const chips = useMemo(() => {
-    const generated = [];
-    const count = heroSkills.length;
-    
-    // Use golden angle distribution for organic spacing
-    const goldenAngle = 137.508; // degrees
-    
-    for (let i = 0; i < count; i++) {
-      const skill = heroSkills[i];
-      
-      // Golden angle spiral + jitter for organic feel
-      const baseAngle = (i * goldenAngle) % 360;
-      const angleJitter = (Math.sin(i * 7.3) * 20); // deterministic jitter
-      const angle = baseAngle + angleJitter;
-      const rad = (angle - 90) * (Math.PI / 180);
-      
-      // Vary radius so chips aren't all on same ring (48-58% from center)
-      const radiusBase = 48 + (Math.cos(i * 3.7) + 1) * 5;
-      
-      const x = 50 + radiusBase * Math.cos(rad);
-      const y = 50 + radiusBase * Math.sin(rad);
-      
-      // Each chip gets unique animation params
-      const floatDuration = 3 + (Math.sin(i * 2.1) + 1) * 1.5;         // 3s - 6s
-      const floatAmplitude = 4 + (Math.cos(i * 4.3) + 1) * 4;          // 4px - 12px
-      const driftX = (Math.sin(i * 5.7)) * 6;                           // -6px to 6px horizontal drift
-      const phaseOffset = (i / count) * -floatDuration;                   // stagger start
-      const enterDelay = 0.6 + i * 0.12;                                 // sequential pop-in
-      
-      generated.push({
-        ...skill,
-        x: `${Math.max(2, Math.min(98, x))}%`,
-        y: `${Math.max(2, Math.min(98, y))}%`,
-        floatDuration: `${floatDuration.toFixed(1)}s`,
-        floatAmplitude: `${floatAmplitude.toFixed(0)}px`,
-        driftX: `${driftX.toFixed(1)}px`,
-        phaseOffset: `${phaseOffset.toFixed(2)}s`,
-        enterDelay,
-      });
-    }
-    return generated;
-  }, []);
-
-  return (
-    <>
-      {chips.map((chip) => (
-        <motion.div
-          key={chip.label}
-          initial={{ opacity: 0, scale: 0, rotate: -10 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{
-            delay: chip.enterDelay,
-            duration: 0.6,
-            type: "spring",
-            stiffness: 200,
-            damping: 15,
-          }}
-          style={{
-            left: chip.x,
-            top: chip.y,
-            "--float-dur": chip.floatDuration,
-            "--float-amp": chip.floatAmplitude,
-            "--drift-x": chip.driftX,
-            "--phase": chip.phaseOffset,
-            borderColor: `${chip.color}33`,
-          }}
-          className="skill-chip absolute clay-card px-3 py-1.5 rounded-full z-30 whitespace-nowrap pointer-events-none select-none"
-        >
-          <span
-            className="text-[10px] sm:text-[11px] font-bold"
-            style={{ color: chip.color }}
-          >
-            {chip.label}
-          </span>
-        </motion.div>
-      ))}
-    </>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════════
-   MAIN APP
-═══════════════════════════════════════════════════════════ */
 export default function App() {
   const [activeSection, setActiveSection] = useState('home');
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState('all');
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
-  // Intersection Observer to track active section for sticky nav
+  // Track visible section for header underline
   useEffect(() => {
+    const sections = Array.from(document.querySelectorAll('section[id]'));
+    if (!sections.length) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -350,427 +59,462 @@ export default function App() {
           }
         });
       },
-      { rootMargin: '-40% 0px -40% 0px' }
+      { rootMargin: '-32% 0px -55% 0px' }
     );
-    
-    document.querySelectorAll('section[id]').forEach((section) => {
-      observer.observe(section);
-    });
-    
+
+    sections.forEach((sec) => observer.observe(sec));
     return () => observer.disconnect();
   }, []);
 
+  const filteredProjects = useMemo(() => {
+    if (selectedFilter === 'all') return projects;
+    if (selectedFilter === 'flagship') return projects.filter((p) => p.featured);
+    return projects.filter((p) => p.category === selectedFilter);
+  }, [selectedFilter]);
+
+  const flagshipProjects = useMemo(
+    () => projects.filter((p) => p.featured),
+    []
+  );
+
+  const coreBuilds = useMemo(
+    () => projects.filter((p) => !p.featured && (p.category === 'fullstack' || p.category === 'systems')),
+    []
+  );
+
+  const utilityProjects = useMemo(
+    () => projects.filter((p) => p.category === 'other'),
+    []
+  );
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2200);
+    } catch {
+      window.location.href = `mailto:${profile.email}`;
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-200 selection:bg-indigo-500 selection:text-white font-sans relative">
-      
-      {/* ── STICKY NAV ── */}
-      <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[95%] sm:w-[92%] max-w-5xl z-50 rounded-2xl bg-[#151d30]/85 backdrop-blur-lg border border-white/10 clay-card-flat px-4 md:px-6 py-3 transition-all duration-300">
-        <div className="flex justify-between items-center w-full">
-          <a href="#home" className="text-base md:text-lg font-black tracking-tighter text-slate-100 hover:opacity-85 transition-opacity">
-            PATEL<span className="text-indigo-400 font-bold">MANAV</span>
-          </a>
-          
-          {/* Desktop Nav */}
-          <div className="hidden md:flex gap-2 sm:gap-3 md:gap-5 text-xs font-bold tracking-wider uppercase items-center">
-            {['home', 'experience', 'projects', 'achievements', 'github', 'about', 'contact'].map(id => {
-              const isActive = activeSection === id;
-              return (
-                <a 
-                  key={id} 
-                  href={`#${id}`} 
-                  className={`px-3.5 py-2 rounded-xl transition-all duration-200 text-[10px] sm:text-xs font-bold ${
-                    isActive 
-                      ? 'clay-btn-primary text-white scale-105' 
-                      : 'text-slate-400 hover:text-indigo-400'
-                  }`}
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#fafaf8] text-[#14171f]">
+        <Navbar activeSection={activeSection} />
+
+        <main className="max-w-6xl mx-auto px-5 sm:px-8">
+          {/* ── HERO ── */}
+          <Hero />
+
+          {/* ── EXPERIENCE ── */}
+          <section id="experience" className="section-rule py-20 sm:py-24">
+            <SectionHeader
+              index="01"
+              label="Experience"
+              title="Where I’ve Engineered"
+              description="Production AI infrastructure and localized LLM serving systems."
+            />
+
+            <div className="space-y-8">
+              {experience.map((job) => (
+                <motion.article
+                  key={`${job.company}-${job.role}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="surface-card rounded-xl p-6 sm:p-8 lg:p-10"
                 >
-                  {id}
-                </a>
-              );
-            })}
-          </div>
-
-          {/* Mobile Menu Toggle */}
-          <button 
-            className="md:hidden p-2 text-slate-300 hover:text-white focus:outline-none"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-
-        {/* Mobile Nav Dropdown */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div 
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="md:hidden flex flex-col gap-2 mt-4 pb-2 overflow-hidden"
-            >
-              {['home', 'experience', 'projects', 'achievements', 'github', 'about', 'contact'].map(id => {
-                const isActive = activeSection === id;
-                return (
-                  <a 
-                    key={id} 
-                    href={`#${id}`}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`px-4 py-3 rounded-xl transition-all duration-200 text-xs font-bold tracking-wider uppercase ${
-                      isActive 
-                        ? 'clay-btn-primary text-white' 
-                        : 'text-slate-400 hover:bg-white/5 hover:text-indigo-400'
-                    }`}
-                  >
-                    {id}
-                  </a>
-                );
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
-
-      <main className="max-w-5xl mx-auto px-6 pt-28">
-        
-        {/* ══ HERO ══ */}
-        <section id="home" className="min-h-[85vh] flex flex-col justify-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="max-w-4xl"
-          >
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }} 
-              animate={{ opacity: 1, scale: 1 }} 
-              transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-[#151d30] text-xs font-bold text-indigo-300 clay-badge-colored mb-8"
-            >
-              <Zap size={14} className="text-indigo-300" /> Full-Stack Engineer · AI/ML
-            </motion.div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-7xl xl:text-8xl font-black tracking-tight leading-[1.1] sm:leading-[1.0] text-slate-100 mb-8 break-words">
-              BUILDING NEXT-GEN <br className="hidden sm:block" />
-              <span className="text-indigo-400">DIGITAL EXPERIENCES.</span>
-            </h1>
-
-            <p className="text-lg sm:text-xl md:text-2xl text-slate-300 mb-12 max-w-2xl font-light leading-relaxed">
-              I'm <span className="text-slate-100 font-semibold">Patel Manav</span>, a B.Tech student at <span className="text-indigo-400 font-semibold">IIT ISM Dhanbad</span> specializing in scalable AI platforms, modern web architecture, and real-time systems.
-            </p>
-
-            <div className="flex flex-wrap gap-3 sm:gap-4">
-              <motion.a 
-                href="#projects"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 rounded-2xl clay-btn-primary font-bold flex items-center justify-center cursor-pointer"
-              >
-                View Work
-              </motion.a>
-              <motion.a 
-                href="#contact"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 rounded-2xl clay-btn-secondary font-bold flex items-center justify-center cursor-pointer"
-              >
-                Let's Talk
-              </motion.a>
-              <motion.a 
-                href="/Resume.pdf"
-                download="Manav_Patel_Resume.pdf"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 rounded-2xl clay-btn-secondary font-bold flex items-center gap-2 justify-center cursor-pointer"
-              >
-                <Download size={20} /> Resume
-              </motion.a>
-            </div>
-          </motion.div>
-        </section>
-
-        
-        {/* ══ EXPERIENCE ══ */}
-        <section id="experience" className="py-24 border-t border-slate-800/50">
-          <SectionHeading icon={Briefcase}>EXPERIENCE</SectionHeading>
-          
-          <div className="space-y-12">
-            {experience.map((job, index) => (
-              <motion.div 
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="p-6 md:p-10 rounded-[24px] clay-card"
-              >
-                <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
-                  <div>
-                    <h3 className="text-2xl font-bold text-slate-100">{job.role}</h3>
-                    <p className="text-indigo-400 font-semibold text-lg">{job.company}</p>
-                  </div>
-                  <div className="text-left md:text-right mt-2 md:mt-0">
-                    <p className="text-slate-300 font-medium">{job.duration}</p>
-                    <p className="text-slate-500 text-sm">{job.location}</p>
-                  </div>
-                </div>
-                <ul className="space-y-3">
-                  {job.points.map((point, i) => (
-                    <li key={i} className="flex gap-3 text-slate-300 leading-relaxed text-sm md:text-base">
-                      <span className="text-indigo-400 mt-1.5 opacity-60">▹</span> {point}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        {/* ══ PROJECTS ══ */}
-        <section id="projects" className="py-24 border-t border-slate-800/50">
-          <SectionHeading icon={LayoutGrid}>SELECTED WORKS</SectionHeading>
-          
-          <div className="mb-20">
-            <h3 className="text-sm font-extrabold text-slate-400 mb-8 uppercase tracking-widest flex items-center gap-3">
-              <Bot size={18} className="text-indigo-400" /> Flagship Projects
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
-              {majorProjects.map((project, index) => (
-                <ProjectCard key={project.name} project={project} index={index} />
-              ))}
-            </div>
-          </div>
-
-          <div className="mb-20">
-            <h3 className="text-sm font-extrabold text-slate-400 mb-8 uppercase tracking-widest flex items-center gap-3">
-              <Code2 size={18} className="text-indigo-400" /> Full-Stack Builds
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
-              {midProjects.map((project, index) => (
-                <ProjectCard key={project.name} project={project} index={index} />
-              ))}
-            </div>
-          </div>
-
-          <div className="mb-20">
-            <h3 className="text-sm font-extrabold text-slate-400 mb-8 uppercase tracking-widest flex items-center gap-3">
-              <Cpu size={18} className="text-indigo-400" /> Core CS & AI Systems
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
-              {coreProjects.map((project, index) => (
-                <ProjectCard key={project.name} project={project} index={index} />
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-extrabold text-slate-400 mb-8 uppercase tracking-widest flex items-center gap-3">
-              <LayoutGrid size={18} className="text-slate-400" /> Other Noteworthy Repos
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-              {otherProjects.map((project, index) => (
-                <motion.div key={project.name}
-                  initial={{ opacity:0, y:15 }} whileInView={{ opacity:1, y:0 }}
-                  viewport={{ once:true, margin: "-50px" }} transition={{ delay: index * 0.05 }}
-                  className="h-full">
-                  <Tilt tiltMaxAngleX={15} tiltMaxAngleY={15} scale={1.05} transitionSpeed={2000} className="clay-card clay-card-hover rounded-[20px] p-5 flex flex-col group h-full justify-between">
-                  <div>
-                    <div className="flex justify-between items-start mb-3">
-                      <h4 className="text-sm font-bold text-slate-200 group-hover:text-indigo-400 transition-colors">{project.name}</h4>
-                      <div className="flex gap-2">
-                        {project.demo && (
-                          <a href={project.demo} target="_blank" rel="noreferrer" className="text-slate-500 hover:text-indigo-400 transition-colors"><ExternalLink size={13} /></a>
-                        )}
-                        <a href={project.link} target="_blank" rel="noreferrer" className="text-slate-500 hover:text-indigo-400 transition-colors"><Github size={14} /></a>
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
+                    {/* Left Meta Column */}
+                    <div className="lg:col-span-4 space-y-3">
+                      <div className="inline-flex items-center gap-1.5 font-mono-label text-[11px] font-medium uppercase tracking-[0.06em] px-2.5 py-1 rounded bg-[#eef2f7] text-[#1b2a4a] border border-[#cfd8e6]">
+                        {job.project}
+                      </div>
+                      <div>
+                        <h3 className="font-display text-xl font-bold text-[#14171f] leading-snug">
+                          {job.company}
+                        </h3>
+                        <p className="text-[14.5px] font-medium text-[#3d4554] mt-0.5">
+                          {job.role}
+                        </p>
+                      </div>
+                      <div className="space-y-1.5 pt-1 text-[13px] text-[#666e7e]">
+                        <p className="flex items-center gap-2">
+                          <Calendar size={13.5} className="text-[#8a93a3]" />
+                          <span className="tabular-nums">{job.duration}</span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <MapPin size={13.5} className="text-[#8a93a3]" />
+                          <span>{job.location}</span>
+                        </p>
                       </div>
                     </div>
-                    <p className="text-slate-300 text-xs leading-relaxed mb-4">{project.description}</p>
+
+                    {/* Right Content Column */}
+                    <div className="lg:col-span-8 lg:border-l lg:border-[#eceae3] lg:pl-10">
+                      <p className="text-[15px] text-[#2f3644] leading-relaxed mb-5 font-medium">
+                        {job.summary}
+                      </p>
+
+                      <ul className="space-y-3 mb-6">
+                        {job.points.map((point, i) => (
+                          <li
+                            key={i}
+                            className="flex gap-3 text-[14.5px] leading-[1.65] text-[#4a5262]"
+                          >
+                            <span
+                              className="w-1.5 h-1.5 rounded-full bg-[#1b2a4a] shrink-0 mt-[10px]"
+                              aria-hidden="true"
+                            />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="flex flex-wrap gap-1.5 pt-4 border-t border-[#f0eee8]">
+                        {job.tags.map((tag) => (
+                          <span key={tag} className="tag-chip px-2.5 py-1.5 rounded">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 mt-auto">
-                    {project.tags?.map(tag => (
-                      <span key={tag} className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-950/20 clay-badge text-slate-400 uppercase tracking-wider">{tag}</span>
-                    ))}
-                  </div>
-                  </Tilt>
-                </motion.div>
+                </motion.article>
               ))}
             </div>
-          </div>
-        </section>
+          </section>
 
-        
-        {/* ══ ACHIEVEMENTS ══ */}
-        <section id="achievements" className="py-24 border-t border-slate-800/50">
-          <SectionHeading icon={Trophy}>ACHIEVEMENTS</SectionHeading>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {achievements.map((achievement, index) => (
-              <motion.div 
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.05 }}
-                className="p-6 rounded-2xl clay-card clay-card-hover flex gap-4 items-start"
+          {/* ── SELECTED WORKS ── */}
+          <section id="projects" className="section-rule py-20 sm:py-24">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+              <div className="max-w-xl">
+                <p className="font-mono-label text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#4e5b73] mb-3 flex items-center gap-2.5">
+                  <span className="text-[#8a93a3] tabular-nums">02</span>
+                  <span className="w-5 h-px bg-[#cfccc2]" aria-hidden="true" />
+                  <span>Selected Work</span>
+                </p>
+                <h2 className="font-display text-3xl sm:text-[2.15rem] font-bold tracking-[-0.03em] text-[#14171f] leading-[1.15]">
+                  Featured Projects
+                </h2>
+                <p className="mt-3 text-[15px] text-[#555e70] leading-relaxed">
+                  Multi-agent AI platforms, real-time web applications, and operating system internals.
+                </p>
+              </div>
+
+              {/* Filter Tabs — single row on desktop */}
+              <div
+                role="tablist"
+                aria-label="Filter projects by category"
+                className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 rounded-lg bg-[#f3f2ed] border border-[#e4e2da] self-start lg:self-auto shrink-0"
               >
-                <div className="p-2.5 rounded-xl clay-input text-yellow-400 shrink-0 mt-1">
-                  <Trophy size={20} />
+                {projectFilters.map((tab) => {
+                  const active = selectedFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      id={`project-filter-${tab.id}`}
+                      aria-selected={active}
+                      onClick={() => setSelectedFilter(tab.id)}
+                      className={`relative px-3 py-1.5 rounded-md text-[12.5px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                        active ? 'text-[#14171f]' : 'text-[#5b6373] hover:text-[#14171f]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="activeProjectFilter"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 bg-white rounded-md border border-[#e4e2da] shadow-[0_1px_2px_rgba(20,23,31,0.05)]"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {selectedFilter === 'all' ? (
+              <>
+                {/* Flagship 2-column grid (items-start prevents accordion sibling stretch) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                  {flagshipProjects.map((project, index) => (
+                    <ProjectCard key={project.id} project={project} index={index} />
+                  ))}
                 </div>
-                <p className="text-slate-200 leading-relaxed text-sm">{achievement}</p>
-              </motion.div>
-            ))}
-          </div>
-        </section>
 
-        {/* ══ GITHUB ══ */}
-        <section id="github" className="py-24 border-t border-slate-800/50">
-          <SectionHeading icon={Github}>GITHUB REPOSITORIES</SectionHeading>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {githubRepos.filter(r => r.name !== 'Manav').map((repo, index) => (
-              <motion.a 
-                href={`https://github.com/Pm3949/${repo.name}`}
-                target="_blank" rel="noreferrer"
-                key={repo.name}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: (index % 6) * 0.05 }}
-                className="block h-full"
-              >
-                <Tilt tiltMaxAngleX={12} tiltMaxAngleY={12} scale={1.03} transitionSpeed={2000} className="p-6 rounded-2xl clay-card clay-card-hover flex flex-col group h-full">
-                <div className="flex justify-between items-start mb-4">
-                  <h4 className="text-base font-bold text-slate-100 group-hover:text-indigo-400 transition-colors break-words pr-2">
-                    {repo.name}
-                  </h4>
-                  {repo.stars > 0 && (
-                    <span className="flex items-center gap-1 text-xs font-bold text-slate-400 bg-slate-900/50 px-2 py-1 rounded-full shrink-0">
-                      <Star size={12} className="text-yellow-400" fill="currentColor" /> {repo.stars}
+                {/* Secondary Full-Stack & AI Systems — balanced 3-column row */}
+                <div className="flex items-center gap-3 mb-5 mt-12">
+                  <h3 className="font-mono-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-[#5b6373]">
+                    Additional Engineering Builds
+                  </h3>
+                  <span className="h-px flex-1 bg-[#e4e2da]" aria-hidden="true" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {coreBuilds.map((project, index) => (
+                    <ProjectCard key={project.id} project={project} index={index} compact />
+                  ))}
+                </div>
+
+                {/* Lightweight Web Apps & Utilities — balanced 4-column row */}
+                <div className="flex items-center gap-3 mb-5 mt-10">
+                  <h3 className="font-mono-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-[#5b6373]">
+                    Web Apps &amp; Utilities
+                  </h3>
+                  <span className="h-px flex-1 bg-[#e4e2da]" aria-hidden="true" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {utilityProjects.map((project, index) => (
+                    <ProjectCard key={project.id} project={project} index={index} compact />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                {filteredProjects.map((project, index) => (
+                  <ProjectCard key={project.id} project={project} index={index} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* ── ACHIEVEMENTS & EDUCATION ── */}
+          <section id="achievements" className="section-rule py-20 sm:py-24">
+            <SectionHeader
+              index="03"
+              label="Background"
+              title="Achievements & Education"
+            />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
+              {/* Achievements Ledger */}
+              <div className="lg:col-span-7">
+                <h3 className="font-mono-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-[#5b6373] mb-4">
+                  Honors &amp; Competitive Programming
+                </h3>
+                <div className="border-t border-[#e4e2da] divide-y divide-[#e4e2da]">
+                  {achievements.map((item, idx) => (
+                    <motion.div
+                      key={item.context}
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.05 }}
+                      transition={{ duration: 0.3, delay: idx * 0.04 }}
+                      className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-baseline"
+                    >
+                      <div className="sm:col-span-4">
+                        <p className="font-display text-lg font-bold text-[#14171f] tracking-tight tabular-nums">
+                          {item.metric}
+                        </p>
+                        <p className="font-mono-label text-[11px] text-[#666e7e] mt-0.5">
+                          {item.context}
+                        </p>
+                      </div>
+                      <p className="sm:col-span-8 text-[14.5px] text-[#4a5262] leading-relaxed">
+                        {item.description}
+                      </p>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Education Card */}
+              <div className="lg:col-span-5">
+                <h3 className="font-mono-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-[#5b6373] mb-4">
+                  Academic Foundation
+                </h3>
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.35 }}
+                  className="surface-card rounded-xl p-6 sm:p-7"
+                >
+                  <div className="flex items-start justify-between gap-4 mb-4">
+                    <span className="font-mono-label text-[11px] font-medium px-2.5 py-1 rounded bg-[#eef2f7] text-[#1b2a4a] border border-[#cfd8e6]">
+                      {profile.duration}
                     </span>
-                  )}
-                </div>
-                {repo.description && (
-                  <p className="text-slate-400 text-xs mb-4 line-clamp-2">
-                    {repo.description}
-                  </p>
-                )}
-                {repo.language && (
-                  <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-slate-900/50 text-slate-300">
-                    {repo.language}
-                  </span>
-                )}
-                </Tilt>
-              </motion.a>
-            ))}
-          </div>
-        </section>
+                    <span className="font-mono-label text-[12px] font-semibold text-[#14171f] tabular-nums">
+                      CGPA {profile.cgpa}
+                    </span>
+                  </div>
 
-        
-        {/* ══ ABOUT ══ */}
-        <section id="about" className="py-24 border-t border-slate-800/50">
-          <SectionHeading icon={Cpu}>ABOUT & SKILLS</SectionHeading>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-            {/* Tech Stack */}
-            <div>
-              <h3 className="text-lg font-bold text-slate-100 mb-6">Technical Arsenal</h3>
-              <div className="space-y-6">
-                {technicalSkills.map((categoryGroup, index) => (
-                  <motion.div 
-                    key={categoryGroup.category}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                  >
-                    <h4 className="text-sm font-bold text-indigo-400 mb-3 uppercase tracking-wider">{categoryGroup.category}</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {categoryGroup.skills.map(skill => (
-                        <span key={skill} className="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-200 clay-badge cursor-default">
-                          {skill}
+                  <h4 className="font-display text-[1.15rem] font-bold text-[#14171f] leading-snug mb-2">
+                    Indian Institute of Technology (Indian School of Mines), Dhanbad
+                  </h4>
+                  <p className="text-[14px] text-[#4a5262] leading-relaxed mb-5">
+                    {profile.degree}
+                  </p>
+
+                  <div className="pt-4 border-t border-[#eceae3]">
+                    <p className="font-mono-label text-[11px] uppercase tracking-[0.08em] text-[#666e7e] mb-2.5">
+                      Relevant Coursework
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {coursework.map((course) => (
+                        <span key={course} className="tag-chip px-2.5 py-1.5 rounded">
+                          {course}
                         </span>
                       ))}
                     </div>
-                  
+                  </div>
                 </motion.div>
-              ))}
               </div>
             </div>
+          </section>
 
-            {/* Education */}
-            <div>
-              <h3 className="text-lg font-bold text-slate-100 mb-6">Education</h3>
-              <div className="space-y-8">
-                {education.map((item, index) => (
-                  <motion.div 
-                    key={index}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="relative pl-8 border-l-2 border-indigo-900/60 pb-8 last:pb-0"
-                  >
-                    <div className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-[#151d30] border-2 border-indigo-500 shadow-[0_2px_5px_rgba(79,70,229,0.3)]" />
-                    <div className="p-6 rounded-2xl clay-card">
-                      <h4 className="text-lg font-bold text-slate-100 mb-1">{item.degree}</h4>
-                      <p className="text-slate-300 text-sm mb-2 font-medium">{item.institution} • {item.duration}</p>
-                      <p className="text-slate-400 text-sm font-semibold">{item.details}</p>
-                    </div>
-                  
+          {/* ── TECHNICAL SKILLS MATRIX ── */}
+          <section id="skills" className="section-rule py-20 sm:py-24">
+            <SectionHeader
+              index="04"
+              label="Capabilities"
+              title="Technical Stack"
+              description="Languages, frameworks, AI retrieval architectures, and systems tooling used in production and research."
+            />
+
+            <div className="border-t border-[#e4e2da] divide-y divide-[#e4e2da]">
+              {technicalSkills.map((group, idx) => (
+                <motion.div
+                  key={group.category}
+                  initial={{ opacity: 0, y: 8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.28, delay: Math.min(idx * 0.02, 0.14) }}
+                  className="py-4 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline"
+                >
+                  <h3 className="md:col-span-3 font-mono-label text-[12px] font-medium uppercase tracking-[0.08em] text-[#4e5b73]">
+                    {group.category}
+                  </h3>
+                  <div className="md:col-span-9 flex flex-wrap gap-2">
+                    {group.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-3 py-1.5 rounded-md text-[13px] font-medium text-[#2f3644] bg-white border border-[#e4e2da] hover:border-[#b9b6ab] transition-colors"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </motion.div>
               ))}
+            </div>
+          </section>
+
+          {/* ── GITHUB REPOSITORY DIRECTORY ── */}
+          <section id="repositories" className="section-rule py-20 sm:py-24">
+            <SectionHeader
+              index="05"
+              label="Open Source"
+              title="Repository Directory"
+              description="Searchable index of public repositories across AI engineering, full-stack web apps, and systems coursework."
+            />
+            <RepoDirectory />
+          </section>
+        </main>
+
+        {/* ── CONTACT & DARK EDITORIAL FOOTER ── */}
+        <section id="contact" className="mt-8 bg-[#121824] text-[#f5f6f8]">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+              <div className="lg:col-span-7">
+                <p className="font-mono-label text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#9aa3b2] mb-4 flex items-center gap-2.5">
+                  <span className="tabular-nums">06</span>
+                  <span className="w-5 h-px bg-white/25" aria-hidden="true" />
+                  <span>Contact</span>
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.03em] leading-[1.12] text-white mb-5">
+                  Let’s build something reliable.
+                </h2>
+                <p className="text-[15.5px] sm:text-base text-[#b5becc] max-w-xl leading-relaxed">
+                  Currently open to full-time Software Engineering, AI Engineering, and selective
+                  freelance collaborations. Feel free to reach out directly via email or LinkedIn.
+                </p>
+              </div>
+
+              <div className="lg:col-span-5 flex flex-col gap-3">
+                <div className="flex items-stretch gap-2.5">
+                  <a
+                    href={`mailto:${profile.email}`}
+                    id="contact-email-btn"
+                    className="flex-1 min-w-0 inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 py-3.5 rounded-lg btn-on-dark-primary text-[13px] sm:text-sm font-semibold"
+                  >
+                    <Mail size={15} strokeWidth={2} className="shrink-0" />
+                    <span className="truncate">{profile.email}</span>
+                  </a>
+                  <button
+                    type="button"
+                    id="contact-copy-email"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-3.5 rounded-lg btn-on-dark-secondary text-[13px] sm:text-sm font-medium cursor-pointer shrink-0"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check size={14} className="text-emerald-300" />
+                        <span className="text-emerald-200">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={14} />
+                        <span className="hidden sm:inline">Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5">
+                  <a
+                    href={profile.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    id="contact-github-btn"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg btn-on-dark-secondary text-[13px] font-medium"
+                  >
+                    <Github size={14} />
+                    <span>GitHub</span>
+                  </a>
+                  <a
+                    href={profile.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    id="contact-linkedin-btn"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg btn-on-dark-secondary text-[13px] font-medium"
+                  >
+                    <Linkedin size={14} />
+                    <span>LinkedIn</span>
+                  </a>
+                  <a
+                    href={profile.resumeUrl}
+                    download="Manav_Patel_Resume.pdf"
+                    id="contact-resume-btn"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg btn-on-dark-secondary text-[13px] font-medium"
+                  >
+                    <Download size={14} />
+                    <span>Resume</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
-        </section>
 
-        {/* ══ CONTACT ══ */}
-        <section id="contact" className="py-24 border-t border-slate-800/50">
-          <motion.div 
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="bg-[#151d30]/80 border border-white/5 clay-card rounded-[2.5rem] p-8 sm:p-12 md:p-20 text-center mx-auto overflow-hidden"
-          >
-            <h2 className="text-4xl md:text-6xl font-black mb-6 tracking-tight text-slate-100">
-              LET'S TALK.
-            </h2>
-            <p className="text-slate-300 mb-12 text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-              I'm actively seeking full-time opportunities and freelance projects. Let's build something extraordinary together.
-            </p>
-            <div className="flex justify-center flex-wrap gap-4">
-              <motion.a 
-                href="mailto:manavpatel0767@gmail.com"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-4 sm:px-8 py-4 rounded-2xl clay-btn-primary font-bold flex items-center gap-3 cursor-pointer text-sm sm:text-base w-full sm:w-auto justify-center"
+          {/* Footer Bar */}
+          <footer className="border-t border-white/10">
+            <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-24 sm:pb-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px] text-[#8d97a8] text-center sm:text-left">
+              <p>© {new Date().getFullYear()} {profile.name} · IIT (ISM) Dhanbad</p>
+              <a
+                href="#home"
+                className="inline-flex items-center gap-1 hover:text-white transition-colors"
               >
-                <Mail size={20} /> manavpatel0767@gmail.com
-              </motion.a>
-              <motion.a 
-                href="https://github.com/Pm3949" target="_blank" rel="noreferrer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-4 sm:px-6 py-4 rounded-2xl clay-btn-secondary font-bold flex items-center gap-3 cursor-pointer text-sm sm:text-base w-full sm:w-auto justify-center"
-              >
-                <Github size={20} /> GitHub
-              </motion.a>
-              <motion.a 
-                href="https://www.linkedin.com/in/manavpatel07" target="_blank" rel="noreferrer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-4 sm:px-6 py-4 rounded-2xl clay-btn-secondary font-bold flex items-center gap-3 cursor-pointer text-sm sm:text-base w-full sm:w-auto justify-center"
-              >
-                <Linkedin size={20} /> LinkedIn
-              </motion.a>
+                Back to top
+                <ArrowUpRight size={13} className="-rotate-45" />
+              </a>
             </div>
-          </motion.div>
+          </footer>
         </section>
-        
-      </main>
-
-      {/* <footer className="py-12 text-center border-t border-slate-800/50 mt-16">
-        <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">
-          © {new Date().getFullYear()} Patel Manav // Engineered with React & Framer Motion
-        </p>
-      </footer> */}
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
