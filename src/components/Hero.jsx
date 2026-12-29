@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDownRight, Download, Github, Linkedin, Mail, MapPin } from 'lucide-react';
+import { ArrowDownRight, Download, Github, Linkedin, Mail } from 'lucide-react';
 import { profile, keyMetrics } from '../data/portfolio';
 
 const fadeUp = (delay = 0) => ({
@@ -132,9 +132,8 @@ export default function Hero() {
                 <p className="text-[12px] font-semibold text-[#14171f] leading-tight">
                   {profile.availability}
                 </p>
-                <p className="text-[11px] text-[#666e7e] flex items-center gap-1 mt-1">
-                  <MapPin size={11} strokeWidth={2} />
-                  {profile.location}
+                <p className="text-[11px] text-[#666e7e] mt-1">
+                  Dual B.Tech · ECE &amp; CSE
                 </p>
               </div>
               <span className="font-mono-label text-[10.5px] font-medium px-2 py-1 rounded bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] shrink-0">

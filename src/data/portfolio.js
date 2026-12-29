@@ -6,7 +6,6 @@ export const profile = {
   degree: "B.Tech in Electronics & Communication Engineering & B.Tech in Computer Science & Engineering",
   duration: "Oct 2022 – June 2027",
   cgpa: "8.49 / 10.0",
-  location: "Dhanbad & Hyderabad, India",
   availability: "Open to 2027 SWE & AI Engineering Roles",
   summary:
     "Undergraduate at IIT (ISM) Dhanbad engineering on-premise LLM inference pipelines, multi-agent AI platforms, real-time full-stack applications, and OS kernel extensions.",
@@ -19,8 +18,8 @@ export const profile = {
 
 export const keyMetrics = [
   { value: "8.49 / 10", label: "Dual B.Tech CGPA", detail: "ECE & CSE, IIT (ISM)" },
-  { value: "AIR 8,485", label: "JEE Advanced 2022", detail: "Among 150,000 candidates" },
   { value: "900+", label: "DSA Problems Solved", detail: "LeetCode · CF · CodeChef" },
+  { value: "Rank 1,328", label: "LeetCode Weekly 466", detail: "Global competitive rank" },
   { value: "40–50%", label: "DB Load Reduction", detail: "Redis gateway in BlinkBot" },
 ];
 
@@ -204,6 +203,16 @@ export const projectFilters = [
 
 export const achievements = [
   {
+    metric: "900+ Solved",
+    context: "Algorithmic Problem Solving",
+    description: "Consistent problem solving across LeetCode, Codeforces, and CodeChef.",
+  },
+  {
+    metric: "Rank 1,328",
+    context: "LeetCode Weekly 466",
+    description: "Achieved a global rank of 1,328 among thousands of competitive programmers.",
+  },
+  {
     metric: "AIR 8,485",
     context: "JEE Advanced 2022",
     description: "Secured All India Rank 8,485 among 1,50,000 candidates nationwide.",
@@ -212,16 +221,6 @@ export const achievements = [
     metric: "AIR 9,294",
     context: "JEE Mains 2022",
     description: "Secured All India Rank 9,294 among 12 million candidates in the JEE Mains 2022 examination.",
-  },
-  {
-    metric: "Rank 1,328",
-    context: "LeetCode Weekly 466",
-    description: "Achieved a global rank of 1,328 among thousands of competitive programmers.",
-  },
-  {
-    metric: "900+ Solved",
-    context: "Algorithmic Problem Solving",
-    description: "Consistent problem solving across LeetCode, Codeforces, and CodeChef.",
   },
 ];
 
