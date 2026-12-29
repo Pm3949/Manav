@@ -144,22 +144,23 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* Proof / Metrics Strip */}
+      {/* Academic Standing Strip */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-10 lg:mt-12 pt-7 border-t border-[#e4e2da] grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5"
+        className="mt-10 lg:mt-12 pt-7 border-t border-[#e4e2da] flex flex-wrap items-center gap-x-8 gap-y-4"
       >
         {keyMetrics.map((metric) => (
-          <div key={metric.label} className="space-y-1">
+          <div key={metric.label} className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
             <p className="font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight text-[#14171f] tabular-nums">
               {metric.value}
             </p>
-            <p className="text-[13px] font-medium text-[#3d4554]">
+            <p className="text-[13.5px] font-medium text-[#3d4554]">
               {metric.label}
             </p>
-            <p className="font-mono-label text-[11px] text-[#6d7585]">
+            <span className="hidden sm:inline text-[#d4d1c7] select-none" aria-hidden="true">·</span>
+            <p className="font-mono-label text-[11.5px] text-[#6d7585]">
               {metric.detail}
             </p>
           </div>

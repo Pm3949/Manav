@@ -18,9 +18,6 @@ export const profile = {
 
 export const keyMetrics = [
   { value: "8.49 / 10", label: "Dual B.Tech CGPA", detail: "ECE & CSE, IIT (ISM)" },
-  { value: "900+", label: "DSA Problems Solved", detail: "LeetCode · CF · CodeChef" },
-  { value: "Rank 1,328", label: "LeetCode Weekly 466", detail: "Global competitive rank" },
-  { value: "40–50%", label: "DB Load Reduction", detail: "Redis gateway in BlinkBot" },
 ];
 
 export const experience = [
